@@ -3,8 +3,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
+<meta name="apple-mobile-web-app-title" content="Jojo食堂">
+<meta name="theme-color" content="#fff8f0">
 <title>🍳 Jojo的专属食堂</title>
 
 <style>
@@ -94,6 +96,27 @@ button:hover{
     font-size:14px;
 }
 
+
+* {box-sizing:border-box}
+body {font-family:system-ui,sans-serif}
+nav {display:flex; flex-wrap:wrap; gap:4px; margin-bottom:16px}
+nav a {display:grid; place-items:center; min-height:44px; padding:0 10px; background:white; border-radius:12px; color:#784018}
+.menu-item {margin:0}
+.menu-item label {display:flex; align-items:center; gap:12px; min-height:48px; padding:6px 10px; border-bottom:1px solid #eee3d8; cursor:pointer}
+.menu-item label:has(:checked) {background:#fff1d9}
+.menu-item input {width:20px; height:20px; accent-color:#934a16}
+textarea, select {font:inherit; font-size:16px; min-height:48px}
+.checkout {background:#fff8f0; padding:10px 0}
+.controls {display:flex; align-items:center; gap:16px}
+.controls span {white-space:nowrap}
+.controls button {margin:0; min-height:48px; color:#321e0c}
+#result {margin:6px 0 0; padding:0; background:transparent}
+#result:empty {display:none}
+@media (max-width:640px) {
+  body {padding:16px max(16px,env(safe-area-inset-right)) calc(150px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .checkout {position:fixed; bottom:0; left:0; right:0; z-index:2; padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); border-top:1px solid #dacbbb}
+  body:has(#note:focus) .checkout {position:static}
+}
 </style>
 
 </head>
@@ -116,8 +139,9 @@ button:hover{
 
 </div>
 
+<nav aria-label="菜单分类"><a href="#menu-0">🥩 肉菜</a><a href="#menu-1">🦐 海鲜</a><a href="#menu-2">🥬 素菜</a><a href="#menu-3">🍜 主食</a><a href="#menu-4">🍲 汤类</a><a href="#note-title">留言</a></nav>
 <div class="category">
-<h2>🥩 肉菜</h2>
+<h2 id="menu-0">🥩 肉菜</h2>
 
 <div class="menu-item"><label><input type="checkbox" value="泡姜鸡杂"> 泡姜鸡杂</label></div>
 <div class="menu-item"><label><input type="checkbox" value="辣子鸡丁"> 辣子鸡丁</label></div>
@@ -133,7 +157,7 @@ button:hover{
 </div>
 
 <div class="category">
-<h2>🦐 海鲜</h2>
+<h2 id="menu-1">🦐 海鲜</h2>
 
 <div class="menu-item"><label><input type="checkbox" value="油焖大虾"> 油焖大虾</label></div>
 <div class="menu-item"><label><input type="checkbox" value="蒜蓉粉丝虾"> 蒜蓉粉丝虾</label></div>
@@ -142,7 +166,7 @@ button:hover{
 </div>
 
 <div class="category">
-<h2>🥬 素菜</h2>
+<h2 id="menu-2">🥬 素菜</h2>
 
 <div class="menu-item"><label><input type="checkbox" value="蒜蓉西兰花"> 蒜蓉西兰花</label></div>
 <div class="menu-item"><label><input type="checkbox" value="炒杏鲍菇"> 炒杏鲍菇</label></div>
@@ -152,7 +176,7 @@ button:hover{
 </div>
 
 <div class="category">
-<h2>🍜 主食</h2>
+<h2 id="menu-3">🍜 主食</h2>
 
 <div class="menu-item"><label><input type="checkbox" value="火锅"> 火锅</label></div>
 <div class="menu-item"><label><input type="checkbox" value="饺子"> 饺子</label></div>
@@ -162,7 +186,7 @@ button:hover{
 </div>
 
 <div class="category">
-<h2>🍲 汤类</h2>
+<h2 id="menu-4">🍲 汤类</h2>
 
 <div class="menu-item"><label><input type="checkbox" value="番茄玉米排骨汤"> 番茄玉米排骨汤</label></div>
 <div class="menu-item"><label><input type="checkbox" value="番茄鸡蛋汤"> 番茄鸡蛋汤</label></div>
@@ -172,7 +196,7 @@ button:hover{
 
 </div>
 
-<h2>⭐ 今日最想吃</h2>
+<h2><label for="favorite">⭐ 今日最想吃</label></h2>
 
 <select id="favorite">
 
@@ -196,18 +220,19 @@ button:hover{
 
 </select>
 
-<h2>💌 给主厨留言</h2>
+<h2 id="note-title"><label for="note">💌 给主厨留言</label></h2>
 
 <textarea
 id="note"
 placeholder="例如：今天想喝热汤 ❤️"></textarea>
 
-<button onclick="submitOrder()">
-🍳 提交给主厨 Colin
-</button>
-
-<div id="result"></div>
-
+<div class="checkout">
+  <div class="controls">
+    <span id="count">已选 0 道</span>
+    <button id="send" disabled>提交给主厨</button>
+  </div>
+  <p id="result" role="status"></p>
+</div>
 <div class="footer">
 ❤️ Made with love by Colin for Jojo ❤️
 </div>
@@ -231,95 +256,62 @@ document.getElementById("daysOpen")
 .innerHTML =
 "❤️ 已营业 " + diff + " 天";
 
-async function submitOrder(){
+const dishes = Array.from(document.querySelectorAll('.menu-item input'));
+const favorite = document.querySelector('#favorite');
+const note = document.querySelector('#note');
+const send = document.querySelector('#send');
+const result = document.querySelector('#result');
+let pending = false;
+let lastSent = '';
 
-    const checked =
-    document.querySelectorAll(
-        'input[type="checkbox"]:checked'
-    );
-
-    let menus = [];
-
-    checked.forEach(item=>{
-        menus.push(item.value);
+function payload() {
+    return JSON.stringify({
+        favorite: favorite.value,
+        menus: dishes.filter(dish => dish.checked).map(dish => dish.value),
+        note: note.value
     });
-
-    if(menus.length===0){
-
-        alert("至少选一道菜哦 😋");
-
-        return;
-    }
-
-    const favorite =
-    document.getElementById("favorite").value;
-
-    const note =
-    document.getElementById("note").value;
-
-    const order = {
-
-        favorite: favorite,
-        menus: menus,
-        note: note
-
-    };
-
-try{
-
-    const btn =
-    document.querySelector("button");
-
-    btn.disabled = true;
-
-    btn.innerHTML =
-    "👨‍🍳 主厨正在接单...";
-
-    document.getElementById("result").innerHTML =
-    `
-    <p style="text-align:center;font-size:18px;">
-    🍳 正在通知主厨 Colin...
-    </p>
-    `;
-
-    fetch(
-    "https://script.google.com/macros/s/AKfycbzYSLKeKtRUOuxmwiPKT0kTbHY8tq4GJFyRFYLwUk02HEOROXewF9tHT9_pHc_YaQLg/exec",
-    {
-        method:"POST",
-        mode:"no-cors",
-        body:JSON.stringify(order)
-    });
-
-    setTimeout(()=>{
-
-        document.getElementById("result").innerHTML =
-        `
-        <h3>❤️ 订单已提交</h3>
-
-        <p>主厨 Colin 已收到订单 👨‍🍳</p>
-
-        <p>今晚准备开工做饭啦 🍳</p>
-
-        <p>🥰 Jojo 请耐心等待开饭~</p>
-        `;
-
-        btn.innerHTML =
-        "❤️ 已提交";
-
-    },1200);
-
 }
 
-    catch(error){
-
-        document.getElementById("result").innerHTML=
-        "<h3>❌ 提交失败</h3>" +
-        "<p>"+error+"</p>";
-
-    }
-
+function refresh() {
+    const count = dishes.filter(dish => dish.checked).length;
+    document.querySelector('#count').textContent = '已选 ' + count + ' 道';
+    send.disabled = pending || !count || payload() === lastSent;
 }
 
+document.addEventListener('input', () => {
+    result.textContent = '';
+    refresh();
+});
+window.addEventListener('pageshow', refresh);
+send.addEventListener('click', async () => {
+    refresh();
+    if (send.disabled) return;
+    const body = payload();
+    pending = true;
+    const fields = [...dishes, favorite, note];
+    fields.forEach(field => field.disabled = true);
+    refresh();
+    send.textContent = '正在提交…';
+    result.textContent = '';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+        await fetch('https://script.google.com/macros/s/AKfycbzYSLKeKtRUOuxmwiPKT0kTbHY8tq4GJFyRFYLwUk02HEOROXewF9tHT9_pHc_YaQLg/exec', {
+            method: 'POST', mode: 'no-cors', body, signal: controller.signal
+        });
+        lastSent = body;
+        result.textContent = '请求已发出，无法确认是否保存。请向 Colin 核实。';
+    } catch {
+        result.textContent = '连接中断或超时，订单状态未知。请先向 Colin 核实，再决定是否重试。';
+    } finally {
+        clearTimeout(timer);
+        pending = false;
+        fields.forEach(field => field.disabled = false);
+        send.textContent = '提交给主厨';
+        refresh();
+    }
+});
+refresh();
 </script>
 
 </body>
